@@ -1,0 +1,31 @@
+numero,fecha,usuario,descripcion,categoria,prioridad,estado,responsable,solucion
+T-001,2026-11-02,usuario01,No conecta la VPN desde casa,red,alta,cerrado,tecnico01,Reinstalar el cliente VPN y renovar el certificado
+T-002,2026-11-02,usuario02,Excel se cierra al abrir macros,software,media,cerrado,tecnico02,Desactivar complementos y reparar Office
+T-003,2026-11-03,usuario03,La impresora del piso 2 no imprime,hardware,media,cerrado,tecnico03,Reiniciar la cola de impresión
+T-004,2026-11-04,usuario04,No llegan correos externos,correo,alta,en curso,tecnico02,
+T-005,2026-11-05,usuario05,Solicito instalar Python,software,baja,abierto,,
+T-006,2026-11-05,usuario06,La impresora de contabilidad imprime hojas en blanco,hardware,media,cerrado,tecnico03,Cambiar el tóner y limpiar el cabezal desde el panel de la impresora
+T-007,2026-11-06,usuario07,Outlook pide la contraseña a cada rato,correo,media,cerrado,tecnico02,Borrar las credenciales guardadas de Office en el Administrador de credenciales y volver a iniciar sesión
+T-008,2026-11-06,usuario08,El computador está muy lento al encender,hardware,baja,cerrado,tecnico01,Deshabilitar programas de inicio y liberar espacio en el disco C
+T-009,2026-11-09,usuario09,Olvidé mi contraseña del correo y necesito restablecerla,acceso,alta,cerrado,tecnico04,Escalado a la mesa de ayuda presencial: el usuario restableció la contraseña con verificación de identidad
+T-010,2026-11-09,usuario10,No hay internet por Wi-Fi en la sala de reuniones,red,media,cerrado,tecnico01,Olvidar la red Wi-Fi y volver a conectarse; reiniciar el punto de acceso de la sala
+T-011,2026-11-10,usuario11,La VPN se desconecta cada 10 minutos,red,alta,cerrado,tecnico01,Actualizar el cliente VPN a la última versión y desactivar el ahorro de energía de la tarjeta de red
+T-012,2026-11-11,usuario12,No puedo abrir la carpeta compartida de proyectos,red,media,cerrado,tecnico04,Agregar al usuario al grupo de la carpeta compartida y volver a mapear la unidad
+T-013,2026-11-12,usuario13,El monitor parpadea y se pone negro,hardware,media,cerrado,tecnico03,Cambiar el cable HDMI y actualizar el controlador de video
+T-014,2026-11-13,usuario14,La impresora dice que tiene papel atascado pero no hay papel,hardware,baja,cerrado,tecnico03,Apagar la impresora y retirar trozos de papel del rodillo trasero
+T-015,2026-11-16,usuario15,Teams no tiene audio en las reuniones,software,media,cerrado,tecnico02,Seleccionar el dispositivo de audio correcto en Configuración de Teams y actualizar Teams
+T-016,2026-11-17,usuario16,No llegan los correos con archivos adjuntos grandes,correo,media,cerrado,tecnico02,El adjunto superaba 25 MB; compartir el archivo con un enlace de OneDrive
+T-017,2026-11-18,usuario17,Mi usuario quedó bloqueado después de varios intentos,acceso,alta,cerrado,tecnico04,Escalado a la mesa de ayuda presencial: desbloqueo de la cuenta con verificación de identidad
+T-018,2026-11-19,usuario18,Word se congela al guardar documentos en la red,software,media,cerrado,tecnico02,Guardar localmente y desactivar el autoguardado en la carpeta de red mientras se revisa el servidor
+T-019,2026-11-20,usuario19,El escáner de recepción no envía al correo,hardware,media,cerrado,tecnico03,Actualizar la contraseña de la cuenta de envío en el panel del escáner (la realizó el técnico)
+T-020,2026-11-23,usuario20,La impresora del piso 3 no imprime desde el portátil,hardware,media,cerrado,tecnico03,Reinstalar el controlador de la impresora y reiniciar la cola de impresión
+T-021,2026-11-24,usuario21,El servidor de archivos no responde para todo el piso 4,red,alta,en curso,tecnico01,
+T-022,2026-11-25,usuario22,No puedo instalar programas porque pide permisos de administrador,software,baja,cerrado,tecnico04,Instalar desde el Centro de software de la empresa; las instalaciones con permisos las hace soporte
+T-023,2026-11-26,usuario23,El correo rebota todos los mensajes enviados a un cliente,correo,alta,abierto,,
+T-024,2026-11-27,usuario24,Necesito acceso al sistema de facturación,acceso,media,en curso,tecnico04,
+T-025,2026-11-30,usuario25,El teclado inalámbrico no responde,hardware,baja,cerrado,tecnico03,Cambiar las pilas y volver a emparejar el receptor USB
+T-026,2026-12-01,usuario26,La VPN no conecta desde la sede norte,red,alta,abierto,,
+T-027,2026-12-01,usuario27,Excel muestra error al abrir archivos CSV con tildes,software,baja,abierto,,
+T-028,2026-12-02,usuario28,El portátil no carga la batería,hardware,media,abierto,,
+T-029,2026-12-03,usuario29,Solicito restablecer la contraseña de mi usuario de red,acceso,alta,en curso,tecnico04,
+T-030,2026-12-04,usuario30,La pantalla del videoproyector de la sala B se ve verde,hardware,baja,abierto,,

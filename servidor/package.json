@@ -1,0 +1,22 @@
+{
+  "name": "soporte-tecnico-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP del Caso 4 · Bot de soporte técnico (tickets en SQLite y base de conocimiento en Markdown)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "stdio": "node --disable-warning=ExperimentalWarning src/index.js",
+    "http": "node --disable-warning=ExperimentalWarning src/index.js --http",
+    "inspector": "npx @modelcontextprotocol/inspector node --disable-warning=ExperimentalWarning src/index.js",
+    "datos": "node --disable-warning=ExperimentalWarning src/cargar_datos.js",
+    "test": "node --disable-warning=ExperimentalWarning pruebas/aceptacion.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "express": "5.3.0",
+    "zod": "4.6.7"
+  }
+}

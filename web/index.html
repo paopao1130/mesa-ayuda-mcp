@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de ayuda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <h1>Mesa de ayuda</h1>
+    <p>Soporte técnico · tickets y base de conocimiento servidos por MCP</p>
+  </div>
+  <nav class="pestanas" role="tablist">
+    <button class="pestana activa" data-vista="tickets" role="tab">Tickets</button>
+    <button class="pestana" data-vista="nueva" role="tab">Nueva solicitud</button>
+    <button class="pestana" data-vista="kb" role="tab">Base de conocimiento</button>
+  </nav>
+  <span id="estado-servidor" class="estado">Conectando…</span>
+</header>
+
+<div class="cuerpo">
+  <main>
+    <!-- TICKETS -->
+    <section id="vista-tickets" class="vista">
+      <div class="cifras" id="cifras"></div>
+      <div class="filtros">
+        <label>Estado
+          <select id="filtro-estado">
+            <option value="pendientes">Pendientes (abiertos y en curso)</option>
+            <option value="">Todos</option>
+            <option value="abierto">Abiertos</option>
+            <option value="en curso">En curso</option>
+            <option value="cerrado">Cerrados</option>
+          </select>
+        </label>
+        <label>Prioridad
+          <select id="filtro-prioridad">
+            <option value="">Todas</option>
+            <option value="alta">Alta</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </label>
+        <button id="recargar" class="secundario">Actualizar</button>
+      </div>
+      <div class="scroll">
+        <table class="tabla stack">
+          <thead><tr><th>Número</th><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Responsable</th></tr></thead>
+          <tbody id="lista-tickets"><tr><td colspan="7" class="vacio">Cargando tickets…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NUEVA SOLICITUD -->
+    <section id="vista-nueva" class="vista" hidden>
+      <h2>Antes de abrir un ticket, buscamos si ya tiene solución</h2>
+      <form id="form-solicitud" class="panel">
+        <label for="sol-usuario">Usuario</label>
+        <input id="sol-usuario" required placeholder="usuario07" autocomplete="off">
+        <label for="sol-descripcion">Describe el problema</label>
+        <textarea id="sol-descripcion" rows="3" required placeholder="La impresora no imprime"></textarea>
+        <button type="submit">Buscar soluciones</button>
+      </form>
+      <div id="resultado-busqueda"></div>
+    </section>
+
+    <!-- BASE DE CONOCIMIENTO -->
+    <section id="vista-kb" class="vista" hidden>
+      <form id="form-kb" class="buscador">
+        <input id="kb-texto" placeholder="Buscar en la base de conocimiento: vpn, impresora, outlook…" aria-label="Buscar en la base de conocimiento">
+        <button type="submit">Buscar</button>
+      </form>
+      <div class="kb">
+        <ul id="kb-lista" class="kb-lista"></ul>
+        <article id="kb-articulo" class="kb-articulo"><p class="vacio">Elige un artículo de la lista.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- CHAT DE SOPORTE -->
+  <aside class="chat" aria-label="Chat de soporte">
+    <h2>Chat de soporte</h2>
+    <div id="chat-mensajes" class="chat-mensajes">
+      <p class="msg bot">Hola. Cuéntame qué problema tienes y busco primero si ya tiene solución. Nunca te pediré contraseñas.</p>
+    </div>
+    <form id="form-chat" class="chat-form">
+      <input id="chat-texto" placeholder="Escribe tu pregunta" autocomplete="off" aria-label="Mensaje">
+      <button type="submit">Enviar</button>
+    </form>
+  </aside>
+</div>
+
+<!-- DETALLE DE TICKET -->
+<dialog id="detalle">
+  <div id="detalle-contenido"></div>
+  <form id="form-actualizar" class="panel">
+    <h3>Actualizar</h3>
+    <label for="act-estado">Nuevo estado</label>
+    <select id="act-estado"><option>abierto</option><option>en curso</option><option>cerrado</option></select>
+    <label for="act-nota">Nota</label>
+    <input id="act-nota" required placeholder="Qué se hizo">
+    <label for="act-solucion">Solución (al cerrar)</label>
+    <input id="act-solucion" placeholder="Cómo se resolvió">
+    <div class="acciones"><button type="submit">Guardar</button><button type="button" id="cerrar-detalle" class="secundario">Cerrar</button></div>
+  </form>
+  <div id="propuesta"></div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="mcp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

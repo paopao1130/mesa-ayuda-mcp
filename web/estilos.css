@@ -1,0 +1,111 @@
+/* VOICE work: herramienta diaria de una mesa de ayuda
+   IDEA la cola de tickets de un centro de servicio: cifras grandes arriba, cola ordenada debajo
+   PICTURE las cifras de pendientes por prioridad sobre el campo menta, y la tabla de tickets
+   COLOUR blanco y negro, campo menta #b8f5d0; prioridad alta rojo, media ámbar, baja verde
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: contenido a la izquierda y chat fijo a la derecha; teléfono: todo en una columna, chat al final */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0d);--ink:light-dark(#0b0b0d,#f2f2f2);--suave:light-dark(#5b5b66,#a6a6b0);--linea:light-dark(#e3e3e8,#2a2a30);--menta:light-dark(#b8f5d0,#0f3d27);--menta-ink:light-dark(#0b3b22,#b8f5d0);--panel:light-dark(#f6f7f8,#15151a);--alta:light-dark(#d92d3a,#ff6b74);--media:light-dark(#b76e00,#ffb84d);--baja:light-dark(#1d8a4f,#5bd690)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(26px,3vw,34px)}
+h2{font-size:22px}
+h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+button:hover{opacity:.88}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--menta-ink);outline-offset:2px}
+button.secundario{background:transparent;color:var(--ink);border:1px solid var(--linea)}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--linea);border-radius:8px;padding:10px 12px}
+label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
+a{color:inherit}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:16px max(16px,3vw);border-bottom:1px solid var(--linea)}
+.marca p{margin:0;color:var(--suave);font-size:14px}
+.marca h1{margin:0}
+.pestanas{display:flex;flex-wrap:wrap;gap:4px}
+.pestana{background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px}
+.pestana.activa{background:var(--menta);color:var(--menta-ink)}
+.estado{margin-left:auto;font-size:14px;padding:6px 12px;border-radius:999px;background:var(--panel);color:var(--suave);white-space:nowrap}
+.estado.ok{color:var(--baja)}
+.estado.mal{color:var(--alta)}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100% - 90px)}
+main{padding:24px max(16px,3vw);overflow:auto}
+.cifras{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:2px;margin-bottom:20px;border-radius:12px;overflow:hidden}
+.cifra{display:flex;flex-direction:column;padding:16px 18px;background:var(--panel)}
+.cifra .num{font:700 clamp(36px,5vw,56px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.cifra span:last-child{font-size:14px;color:var(--suave)}
+.cifra.principal{background:var(--menta);color:var(--menta-ink)}
+.cifra.principal span:last-child{color:var(--menta-ink)}
+.cifra.alta .num{color:var(--alta)}
+.cifra.media .num{color:var(--media)}
+.cifra.baja .num{color:var(--baja)}
+.filtros{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:12px}
+.filtros label{margin:0;display:grid;gap:4px}
+.filtros select{width:auto}
+.scroll{overflow-x:auto}
+.tabla{width:100%;border-collapse:collapse;font-size:15px}
+.tabla th{text-align:left;font-size:13px;color:var(--suave);font-weight:500;border-bottom:1px solid var(--linea);padding:8px}
+.tabla td{border-bottom:1px solid var(--linea);padding:10px 8px;vertical-align:top}
+.tabla tbody tr[data-numero]{cursor:pointer}
+.tabla tbody tr[data-numero]:hover{background:var(--panel)}
+.nowrap{white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-alta{color:var(--alta)}
+.p-media{color:var(--media)}
+.p-baja{color:var(--baja)}
+.e-abierto{color:var(--ink)}
+.e-en-curso{color:var(--media);border-style:dashed}
+.e-cerrado{color:var(--suave)}
+.vacio{color:var(--suave)}
+.error{color:var(--alta);font-weight:500}
+.ok{color:var(--baja);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px 18px}
+.panel button[type=submit]{margin-top:14px}
+#vista-nueva form{max-width:640px}
+.resultados{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.lista{margin:0;padding-left:18px}
+.lista li{margin-bottom:8px}
+.solucion{display:block;color:var(--suave)}
+.fragmento{border-left:3px solid var(--menta-ink);padding-left:12px;margin-bottom:12px}
+.fragmento p{margin:0 0 4px}
+.fuente{font-size:13px;color:var(--suave);margin:8px 0 0}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.aviso{border-color:var(--alta);margin-top:16px}
+.creado{margin-top:16px;background:var(--menta);color:var(--menta-ink);border:0}
+.creado .num{font:700 44px/1 "Space Grotesk",sans-serif;margin:0 0 6px}
+.creado .fuente{color:var(--menta-ink)}
+.buscador{display:flex;gap:8px;margin-bottom:16px}
+.kb{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px}
+.kb-lista{list-style:none;margin:0;padding:0;border-right:1px solid var(--linea)}
+.kb-lista li{padding:6px 12px 6px 0}
+.kb-lista a{text-decoration:none;font-weight:500}
+.kb-lista a.activo{color:var(--menta-ink);text-decoration:underline}
+.kb-lista small{display:block;color:var(--suave)}
+.kb-articulo{max-width:70ch}
+.kb-articulo code,pre{background:var(--panel);border-radius:6px;padding:2px 6px}
+pre{padding:12px;overflow-x:auto;white-space:pre-wrap}
+.chat{display:flex;flex-direction:column;border-left:1px solid var(--linea);padding:20px 16px;background:var(--panel);position:sticky;top:0;height:calc(100vh - 90px)}
+.chat-mensajes{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.msg{margin:0;padding:10px 14px;border-radius:12px;max-width:92%;white-space:pre-wrap}
+.msg.bot{background:var(--bg);border:1px solid var(--linea);align-self:flex-start}
+.msg.yo{background:var(--ink);color:var(--bg);align-self:flex-end}
+.msg.espera{color:var(--suave)}
+.msg.formato{white-space:normal}
+.msg.formato p,.msg.formato ol,.msg.formato ul{margin:0 0 8px}
+.msg.formato ol,.msg.formato ul{padding-left:20px}
+.msg.formato > :last-child{margin-bottom:0}
+.msg.formato code{overflow-wrap:anywhere}
+.chat-form{display:flex;gap:8px}
+dialog{width:min(720px,calc(100% - 32px));border:1px solid var(--linea);border-radius:14px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--suave);font-size:14px}
+.historial{padding-left:18px}
+.historial li{margin-bottom:6px}
+.propuesta{margin-top:16px}
+.tabla td[data-l="Descripción"]{min-width:180px}
+@media(max-width:1100px){.cuerpo{grid-template-columns:minmax(0,1fr)}.chat{position:static;height:480px;border-left:0;border-top:1px solid var(--linea)}.estado{margin-left:0}}
+@media(max-width:600px){.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}.kb{grid-template-columns:minmax(0,1fr)}.kb-lista{border-right:0}.tabla{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--linea)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--suave);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

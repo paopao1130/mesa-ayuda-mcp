@@ -1,0 +1,6 @@
+node_modules/
+datos/soporte.db
+datos/soporte.db-*
+.env
+# Ficha del profesor (no es parte del código)
+Proyectos_MCP_Fichas_de_casos.pdf

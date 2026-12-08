@@ -1,0 +1,271 @@
+{
+  "name": "Mesa de ayuda · automatizaciones",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "b88d720e-f61e-449f-b3c3-8b7817b43ce6",
+      "name": "Cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n \"jsonrpc\": \"2.0\",\n \"id\": 1,\n \"method\": \"tools/call\",\n \"params\": {\n  \"name\": \"listar_tickets\",\n  \"arguments\": {\n   \"estado\": \"pendientes\",\n   \"prioridad\": \"alta\"\n  }\n }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "id": "321994b0-a1e7-42b7-9649-3d07dd2cc0fd",
+      "name": "MCP · tickets de prioridad alta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Lee la respuesta del servidor MCP (JSON o flujo SSE) y devuelve el JSON de la herramienta.\nconst leerMcp = (r) => {\n  let msg = r;\n  if (typeof r === 'string') {\n    const linea = r.split('\\n').filter((l) => l.startsWith('data:')).pop();\n    msg = JSON.parse(linea.slice(5));\n  }\n  if (msg.error) throw new Error('Servidor MCP: ' + msg.error.message);\n  const texto = msg.result.content.map((c) => c.text).join('');\n  const datos = JSON.parse(texto);\n  if (msg.result.isError || datos.error) throw new Error('Servidor MCP: ' + (datos.error || texto));\n  return datos;\n};\n\n// Solo los tickets de prioridad alta que todavía no se han avisado (memoria del flujo activo).\nconst { tickets } = leerMcp($input.first().json.data ?? $input.first().json);\nconst memoria = $getWorkflowStaticData('global');\nmemoria.avisados = memoria.avisados || [];\nconst nuevos = tickets.filter((t) => !memoria.avisados.includes(t.numero));\nmemoria.avisados.push(...nuevos.map((t) => t.numero));\n\nreturn nuevos.map((t) => ({\n  json: {\n    numero: t.numero,\n    mensaje: '🚨 Ticket de prioridad ALTA\\n' + t.numero + ' · ' + t.categoria + '\\n' + t.descripcion +\n      '\\nUsuario: ' + t.usuario + '\\nEstado: ' + t.estado + '\\nResponsable: ' + (t.responsable || 'sin asignar'),\n  },\n}));\n"
+      },
+      "id": "fd196d5f-dee0-4d87-9dcd-16e55eef6dfb",
+      "name": "Solo los que no se han avisado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PEGUE_AQUI_SU_CHAT_ID",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ff95b28e-cc4b-4691-83ad-99ba2b5fd956",
+      "name": "Avisar al técnico",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "5adf8300-21be-4477-8226-3c47443f3522",
+      "name": "Todos los días 7:00 a. m.",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n \"jsonrpc\": \"2.0\",\n \"id\": 1,\n \"method\": \"tools/call\",\n \"params\": {\n  \"name\": \"listar_tickets\",\n  \"arguments\": {\n   \"estado\": \"pendientes\"\n  }\n }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "id": "7d71b0a8-960c-4124-9f65-a2a8e62717b4",
+      "name": "MCP · tickets pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Lee la respuesta del servidor MCP (JSON o flujo SSE) y devuelve el JSON de la herramienta.\nconst leerMcp = (r) => {\n  let msg = r;\n  if (typeof r === 'string') {\n    const linea = r.split('\\n').filter((l) => l.startsWith('data:')).pop();\n    msg = JSON.parse(linea.slice(5));\n  }\n  if (msg.error) throw new Error('Servidor MCP: ' + msg.error.message);\n  const texto = msg.result.content.map((c) => c.text).join('');\n  const datos = JSON.parse(texto);\n  if (msg.result.isError || datos.error) throw new Error('Servidor MCP: ' + (datos.error || texto));\n  return datos;\n};\n\n// Reporte diario de tickets abiertos y en curso, agrupados por prioridad.\nconst { tickets } = leerMcp($input.first().json.data ?? $input.first().json);\nconst hoy = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota' });\nconst grupo = (p) => tickets.filter((t) => t.prioridad === p);\nconst linea = (t) => '• ' + t.numero + ' ' + t.descripcion + ' (' + t.estado + ', ' + (t.responsable || 'sin asignar') + ')';\nlet texto = '📋 Reporte de tickets pendientes · ' + hoy + '\\nTotal: ' + tickets.length + '\\n';\nfor (const p of ['alta', 'media', 'baja']) {\n  const g = grupo(p);\n  texto += '\\nPrioridad ' + p + ' (' + g.length + ')\\n' + (g.length ? g.map(linea).join('\\n') : '—') + '\\n';\n}\nreturn [{ json: { total: tickets.length, mensaje: texto } }];\n"
+      },
+      "id": "1034dce4-00f9-45c0-bf76-4ef72ca96dbb",
+      "name": "Armar reporte diario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PEGUE_AQUI_SU_CHAT_ID",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "bbfbaba2-d0ee-4565-a071-2f730e2cd3c4",
+      "name": "Enviar reporte diario",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Automatizaciones · Mesa de ayuda\nTodo pasa por el **servidor MCP** (`listar_tickets` por HTTP): n8n no toca la base de datos.\n\n**Arriba:** cada 5 minutos busca tickets de prioridad **alta** pendientes y avisa por Telegram solo los nuevos (recuerda los ya avisados mientras el flujo está **activo**).\n**Abajo:** todos los días a las 7:00 a. m. envía el reporte de tickets abiertos y en curso.\n\nAntes de activar: credencial de Telegram y **Chat ID** en los dos nodos de Telegram; el servidor corriendo con `npm run http`.",
+        "height": 260,
+        "width": 620,
+        "color": 4
+      },
+      "id": "8a6010da-00fa-41c9-abc6-220e86aff061",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "MCP · tickets de prioridad alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP · tickets de prioridad alta": {
+      "main": [
+        [
+          {
+            "node": "Solo los que no se han avisado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo los que no se han avisado": {
+      "main": [
+        [
+          {
+            "node": "Avisar al técnico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todos los días 7:00 a. m.": {
+      "main": [
+        [
+          {
+            "node": "MCP · tickets pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP · tickets pendientes": {
+      "main": [
+        [
+          {
+            "node": "Armar reporte diario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar reporte diario": {
+      "main": [
+        [
+          {
+            "node": "Enviar reporte diario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
