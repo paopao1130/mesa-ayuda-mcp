@@ -6,11 +6,24 @@ documentadas; si no las encuentra, clasifica la solicitud con reglas y la regist
 es la única fuente de reglas y datos: Claude Desktop, el agente de n8n, el portal web y las
 automatizaciones pasan por él.
 
-```
-Claude Desktop ──stdio──┐
-Agente n8n ─────HTTP────┤
-Portal web ─────HTTP────┼──►  Servidor MCP  ──►  SQLite (datos/soporte.db)
-Automatizaciones ─HTTP──┘     (servidor/)    ──►  Markdown (kb/, solo lectura)
+## Arquitectura: una mesa de ayuda, cuatro canales
+```mermaid
+flowchart LR
+    subgraph Canales
+        CD["💬 Claude Desktop<br/>técnicos"]
+        AG["🤖 Chat de soporte<br/>agente de n8n · empleados"]
+        PW["🖥️ Portal web<br/>mesa de ayuda"]
+        TG["📱 Telegram<br/>avisos automáticos"]
+    end
+    MCP{{"Servidor MCP<br/>reglas · 7 herramientas<br/>13 recursos · 2 prompts"}}
+    DB[("SQLite<br/>tickets e historial")]
+    KB[["Markdown<br/>artículos y políticas<br/>(solo lectura)"]]
+    CD -- stdio --> MCP
+    AG -- HTTP --> MCP
+    PW -- HTTP --> MCP
+    TG -- "HTTP (n8n)" --> MCP
+    MCP --> DB
+    MCP --> KB
 ```
 
 ## Estructura
